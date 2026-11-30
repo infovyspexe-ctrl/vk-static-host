@@ -47,6 +47,9 @@ dialog [role="status"]:empty { display: none; }
 @media (max-width: 760px) {
   .salvage .space::after { display: none; }
 }
+@media (pointer: coarse), (max-width: 760px) {
+  .salvage:not([data-training]) .junk:not(.invite) small { display: none; }
+}
 @media (max-height: 420px) {
   .salvage dialog { padding: 18px 24px; }
   .salvage dialog .planet { font-size: 2rem; }

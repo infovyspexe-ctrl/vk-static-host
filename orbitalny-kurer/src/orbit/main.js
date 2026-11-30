@@ -173,7 +173,9 @@ function render(force = false) {
   const types = game.visibleTypes();
   const upgrades = game.unlockedUpgrades();
   const showDiscard = s.seenFull || !game.lessonActive();
-  document.querySelector('.salvage').dataset.beat = focus;
+  const scene = document.querySelector('.salvage');
+  scene.dataset.beat = focus;
+  scene.toggleAttribute('data-training', game.lessonActive());
   const field = document.querySelector('#field');
   field.dataset.rings = String(game.rings());
   const showCap = !game.lessonActive() || s.lesson >= 4;
