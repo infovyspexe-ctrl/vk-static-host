@@ -47,5 +47,6 @@ dialog [role="status"]:empty { display: none; }
 @media (max-height: 420px) {
   .salvage dialog { padding: 18px 24px; }
   .salvage dialog .planet { font-size: 2rem; }
+  .salvage dialog h1, .salvage dialog p { margin: 6px 0; }
   .salvage dialog button { min-height: 44px; }
 }
