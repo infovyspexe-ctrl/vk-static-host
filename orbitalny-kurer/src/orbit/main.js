@@ -7,6 +7,7 @@ import { resolvePlayLanguage } from './locale.js';
 
 // Отдельный счётчик этой VK-сборки. Номер назначает tools/metrika.py.
 const METRICA_ID = 113679554;
+const VK_AD_REWARD = 25;
 
 function englishCopy() {
   return {
@@ -17,6 +18,7 @@ function englishCopy() {
     drone: 'Collector drone', tug: 'Orbital tug', ordersDone: 'ORDERS', of: 'of', none: 'NO MATCHING CARGO',
     unload: 'UNLOAD ALL', aboard: 'Matching cargo', sent: 'Sent', left: 'left', complete: 'ORDER COMPLETE',
     routeRestored: 'Moon route restored', freeShift: 'free shift', delivered: 'delivered', remaining: 'left',
+    adReward: `Watch ad · +${VK_AD_REWARD} credits`, adUnavailable: 'No reward received',
   };
 }
 function russianCopy() {
@@ -28,6 +30,7 @@ function russianCopy() {
     drone: 'Дрон-сборщик', tug: 'Орбитальный буксир', ordersDone: 'ЗАКАЗЫ', of: 'из', none: 'НЕТ НУЖНОГО ГРУЗА',
     unload: 'ВЫГРУЗИТЬ ВСЁ', aboard: 'Подходящий груз', sent: 'Передано', left: 'осталось', complete: 'ЗАКАЗ ВЫПОЛНЕН',
     routeRestored: 'Трасса восстановлена', freeShift: 'свободная смена', delivered: 'доставлено', remaining: 'осталось',
+    adReward: `Смотреть рекламу · +${VK_AD_REWARD} кредитов`, adUnavailable: 'Награда не получена',
   };
 }
 let en = false;
@@ -60,6 +63,40 @@ function toast(text) {
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => el.classList.remove('on'), 1300);
 }
+async function offerVkReward(dialog, resumeButton) {
+  if (!Platform.isVk || !Platform.available || game.lessonActive()) return;
+  const available = await Platform.ads.hasRewarded().catch(() => false);
+  if (!available || !resumeButton.isConnected || !dialog.open) return;
+
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'ad-reward';
+  button.textContent = L.adReward;
+  const status = document.createElement('p');
+  status.setAttribute('role', 'status');
+  dialog.append(button, status);
+  button.onclick = () => {
+    button.disabled = true;
+    resumeButton.disabled = true;
+    let rewarded = false;
+    Platform.ads.showRewarded({
+      onRewarded() {
+        if (rewarded) return;
+        rewarded = true;
+        game.s.credits += VK_AD_REWARD;
+        save();
+        render(true);
+      },
+      onClose() {
+        button.remove();
+        resumeButton.disabled = false;
+        status.textContent = rewarded ? `+${VK_AD_REWARD} CR` : L.adUnavailable;
+        resumeButton.focus();
+      },
+    });
+  };
+}
+
 function modal(win = false) {
   paused = true;
   overlayOpen = true;
@@ -70,7 +107,12 @@ function modal(win = false) {
   const clock = `${Math.floor(game.s.elapsed / 60)}:${String(Math.floor(game.s.elapsed % 60)).padStart(2, '0')}`;
   d.innerHTML = `<div class="planet">${win ? 'OK' : '◎'}</div><h1>${win ? L.win : L.title}</h1><p>${win ? `${clock} · ${game.s.hits}` : statusLine()}</p><button>${win ? L.continue : returning ? L.resume : L.start}</button>`;
   if (!d.open) d.showModal();
-  d.querySelector('button').onclick = () => {
+  const resumeButton = d.querySelector('button');
+  d.oncancel = (event) => {
+    event.preventDefault();
+    if (!resumeButton.disabled) resumeButton.click();
+  };
+  resumeButton.onclick = () => {
     if (win) game.continueAfterWin();
     d.close();
     overlayOpen = false;
@@ -80,6 +122,7 @@ function modal(win = false) {
     Platform.gameplayStart();
     render(true);
   };
+  if (!win) void offerVkReward(d, resumeButton);
 }
 function statusLine() {
   const view = missionReadout(game.s);

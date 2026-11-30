@@ -41,3 +41,6 @@ aside.no-upgrades #upTitle,aside.no-upgrades #upgrades{display:none}
 #contracts button.done{opacity:.85}
 @media(min-width:761px){#contracts.stations-1{grid-template-columns:minmax(0,480px)}#contracts.stations-2{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:760px){.junk{width:49px;height:49px}#contracts button{grid-template-columns:50px minmax(0,1fr);min-height:101px}.station-art{width:48px;height:48px}#contracts button::after{left:20px}.contract-copy strong{font-size:.75rem}}
+dialog .ad-reward { margin-top: 8px; }
+dialog button:disabled { opacity: .55; }
+dialog [role="status"]:empty { display: none; }
