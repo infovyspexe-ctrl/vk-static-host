@@ -44,3 +44,8 @@ aside.no-upgrades #upTitle,aside.no-upgrades #upgrades{display:none}
 dialog .ad-reward { margin-top: 8px; }
 dialog button:disabled { opacity: .55; }
 dialog [role="status"]:empty { display: none; }
+@media (max-height: 420px) {
+  .salvage dialog { padding: 18px 24px; }
+  .salvage dialog .planet { font-size: 2rem; }
+  .salvage dialog button { min-height: 44px; }
+}

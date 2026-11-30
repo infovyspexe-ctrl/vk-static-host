@@ -118,11 +118,20 @@ export const VkAdapter = {
   ads: {
     // VK требует проверять предзагрузку рекламы (VKWebAppCheckNativeAds) до показа;
     // для rewarded это условие модерации: кнопку награды показывать только при true.
-    check(a, format) {
-      if (!a.available) return Promise.resolve(true);
-      return a.bridge.send('VKWebAppCheckNativeAds', { ad_format: format })
-        .then((res) => !!(res && res.result))
-        .catch(() => false);
+    async check(a, format) {
+      if (!a.available) return true;
+      let timeout;
+      try {
+        const result = await Promise.race([
+          a.bridge.send('VKWebAppCheckNativeAds', { ad_format: format }),
+          new Promise((resolve) => { timeout = setTimeout(resolve, 5000); }),
+        ]);
+        return result?.result === true;
+      } catch {
+        return false;
+      } finally {
+        clearTimeout(timeout);
+      }
     },
 
     showFullscreen(a, { onOpen, onClose }) {
